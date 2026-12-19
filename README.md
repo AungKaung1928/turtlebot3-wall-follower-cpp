@@ -6,6 +6,10 @@ look-ahead distance, three-state FSM with collision pre-emption.
 
 Python sibling with the same behaviour and benchmark: [turtlebot3-wall-follower](https://github.com/AungKaung1928/turtlebot3-wall-follower).
 
+![/cmd_vel from the CI launch test of the C++ node: searching, following a wall on the right, stopping and turning at an obstacle, resuming](docs/scenes.svg)
+
+CI run of 37f573a, CSV artifact plotted by `scripts/plot_scenes.py`. Against the Python node's run (a8b333f) the median command per scene is the same to 3 decimals: open (0.120 m/s, 0.250 rad/s), wall right (0.180, -0.147), obstacle ahead (0.000, 0.800), obstacle gone (0.180, -0.147). Synthetic scans, no robot motion.
+
 ## Node graph
 ```
  gz sim (Harmonic)                 ros_gz_bridge                wall_follower_cpp
@@ -84,10 +88,6 @@ Benchmark arena: `world:=$(ros2 pkg prefix wall_following_cpp_project)/share/wal
 Watch the FSM: `ros2 topic echo /wall_follower/state`.
 
 Without Gazebo: `cd src/wall_following_cpp_project && launch_test test/test_launch_scenes.py` starts the installed node with the shipped parameters, drives it with synthetic scans (open space, wall on the right, obstacle ahead, obstacle gone) and checks it resumes following, then exits cleanly. The Python package runs the same scenes; CI runs both in `ros:humble`. `test/test_wall_detector.cpp` (gtest, 6 cases) checks the scan geometry alone: a parallel wall at 0.5 m gives distance 0.5 and angle 0, a wall turned 0.2 rad toward the robot gives angle 0.2, a missing wall gives no estimate, on both 0..2pi and -pi..pi scans.
-
-![/cmd_vel from the CI launch test of the C++ node: searching, following a wall on the right, stopping and turning at an obstacle, resuming](docs/scenes.svg)
-
-CI run of 37f573a, CSV artifact plotted by `scripts/plot_scenes.py`. Against the Python node's run (a8b333f) the median command per scene is the same to 3 decimals: open (0.120 m/s, 0.250 rad/s), wall right (0.180, -0.147), obstacle ahead (0.000, 0.800), obstacle gone (0.180, -0.147). Synthetic scans, no robot motion.
 
 If `/scan` stops (no message for 0.5 s), the node publishes a zero `/cmd_vel` instead of driving on the last scan; `test/test_launch_stale_scan.py` checks this in CI. Ctrl+C (SIGINT) also ends with a zero `/cmd_vel` (`test/test_launch_sigint.py`).
 
